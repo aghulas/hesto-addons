@@ -28,4 +28,9 @@ while read -r image version archs; do
         fi
     done
 done < /tmp/images.txt
-[ "$echecs" -eq 0 ] || { echo "$echecs image(s) manquante(s) : ne pas fusionner."; exit 1; }
+if [ "$echecs" -ne 0 ]; then
+    echo "$echecs image(s) manquante(s) ou illisible(s) : ne pas fusionner."
+    echo "Si l'image existe : ce dépôt n'a pas encore le droit de la lire. Sur GitHub, ouvrir le paquet,"
+    echo "« Package settings » > « Manage Actions access » > ajouter ce dépôt avec le rôle « Read »."
+    exit 1
+fi

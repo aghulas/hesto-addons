@@ -7,11 +7,18 @@ name: Valider
 on:
   push:
     branches: [pilote, parc, "maj/**"]
+  # Promotion pilote → parc, ouverte à la main. Les branches maj/… sont validées à la poussée.
   pull_request:
+    branches: [parc]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# Une seule exécution à la fois par branche : la seconde trouve la pull request déjà ouverte.
+concurrency:
+  group: valider-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   depot:

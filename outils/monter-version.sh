@@ -24,7 +24,12 @@ mv "$addon/config.yaml.tmp" "$addon/config.yaml"
 awk -v version="$version" -v notes="$notes" '
     /^## / && !fait {
         print "## " version "\n"
-        while ((getline ligne < notes) > 0) print ligne
+        vides = 0
+        while ((getline ligne < notes) > 0) {
+            if (ligne == "") { vides++; continue }
+            while (vides > 0) { print ""; vides-- }
+            print ligne
+        }
         print ""
         fait = 1
     }
