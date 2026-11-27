@@ -1,0 +1,86 @@
+name: Valider
+
+# Chaque poussée sur un canal ou sur une branche de montée de version : linter d'add-ons, contrôles du dépôt
+# (métadonnées seulement), existence de l'image annoncée au registre. Sur maj/…, ouvre la pull request vers
+# le canal pilote.
+
+on:
+  push:
+    branches: [pilote, parc, "maj/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  depot:
+    name: Contrôles du dépôt
+    runs-on: ubuntu-latest
+    outputs:
+      addons: ${{ steps.inventaire.outputs.addons }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Métadonnées seulement, versions et journaux cohérents
+        run: python3 outils/verifier.py
+      - name: Shellcheck des outils
+        run: shellcheck outils/*.sh
+      - name: Inventaire des add-ons
+        id: inventaire
+        run: echo "addons=$(ls -d */config.yaml 2>/dev/null | xargs -r -n1 dirname | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+
+  linter:
+    name: Linter d'add-ons (${{ matrix.addon }})
+    needs: depot
+    if: needs.depot.outputs.addons != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        addon: ${{ fromJSON(needs.depot.outputs.addons) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: frenck/action-addon-linter@v2
+        with:
+          path: ./${{ matrix.addon }}
+
+  registre:
+    name: Image annoncée présente au registre
+    needs: depot
+    if: needs.depot.outputs.addons != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Connexion au registre
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          # REGISTRY_READ_TOKEN n'est utile que si l'accès Actions au paquet n'a pas été donné à ce dépôt.
+          password: ${{ secrets.REGISTRY_READ_TOKEN || secrets.GITHUB_TOKEN }}
+      - name: Version annoncée = image existante, pour chaque architecture
+        run: sh outils/verifier-registre.sh
+
+  pull-request:
+    name: Pull request de montée de version
+    if: startsWith(github.ref, 'refs/heads/maj/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ouvrir la pull request vers le canal pilote
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "$(gh pr list --head "$GITHUB_REF_NAME" --state all --json number --jq length)" != "0" ]; then
+            echo "::notice::Une pull request existe déjà pour ${GITHUB_REF_NAME}."
+            exit 0
+          fi
+          git log -1 --format=%b > corps.md
+          gh pr create --base pilote --head "$GITHUB_REF_NAME" --title "$(git log -1 --format=%s)" --body-file corps.md
