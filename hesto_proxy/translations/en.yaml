@@ -1,0 +1,7 @@
+configuration:
+  config_folder:
+    name: Configuration folder
+    description: Folder under /share where provisioning writes the proxy configuration.
+network:
+  443/tcp: Web interface over HTTPS (site certificate)
+  80/tcp: Web interface over HTTP without a certificate, otherwise redirect to HTTPS

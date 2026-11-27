@@ -1,0 +1,7 @@
+configuration:
+  config_folder:
+    name: Dossier de configuration
+    description: Sous-dossier de /share où le provisionnement pose la configuration du proxy.
+network:
+  443/tcp: Interface en HTTPS (certificat du site)
+  80/tcp: Interface en HTTP sans certificat, sinon redirection vers HTTPS
