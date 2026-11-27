@@ -1,0 +1,7 @@
+configuration:
+  site:
+    name: Site
+    description: Nom du site, repris dans le journal.
+  log_level:
+    name: Niveau de journal
+    description: Détail des messages écrits dans le journal.
