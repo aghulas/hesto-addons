@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 0.1.2
+
+- Version d'essai du jalon M5 : montée de version reçue par une VM Home Assistant OS sans intervention.
+
 ## 0.1.1
 
 - Le journal de démarrage indique la version de la brique.

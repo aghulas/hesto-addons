@@ -1,5 +1,5 @@
 name: "Brique d'exemple"
-version: "0.1.1"
+version: "0.1.2"
 slug: "hesto_exemple"
 description: "Gabarit de brique métier : lit ses options et journalise, rien d'autre."
 url: "https://github.com/aghulas/hesto-addons"
