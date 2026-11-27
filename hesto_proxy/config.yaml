@@ -1,0 +1,33 @@
+# Métadonnées de l'add-on, recopiées par la CI de publication dans le dépôt d'add-ons (dossier hesto_proxy).
+# « version » doit valoir l'étiquette publiée : la CI refuse sinon.
+name: "Proxy de l'interface"
+version: "0.1.0"
+slug: "hesto_proxy"
+description: "Sert l'interface à la marque du produit, seule porte d'entrée des exploitants."
+url: "https://github.com/aghulas/hesto-addons"
+arch:
+  - aarch64
+  - amd64
+# Image précompilée sur registre privé, manifeste multi-architecture : aucune source sur l'automate.
+image: "ghcr.io/aghulas/hesto-proxy"
+init: false
+# Lecture seule du port de Home Assistant (/core/info, rôle « default »).
+hassio_api: true
+# Configuration posée par le provisionnement dans /share/<config_folder> ; certificat du site dans /ssl.
+map:
+  - type: share
+    read_only: true
+  - type: ssl
+    read_only: true
+# 80 : interface en HTTP tant qu'il n'y a pas de certificat, puis redirection vers HTTPS. Pas 80 côté automate :
+# Home Assistant OS y met Home Assistant par défaut depuis 2026.8.
+ports:
+  443/tcp: 443
+  80/tcp: 8080
+ports_description:
+  443/tcp: "Interface en HTTPS (certificat du site)"
+  80/tcp: "Interface en HTTP sans certificat, sinon redirection vers HTTPS"
+options:
+  config_folder: "branding-proxy"
+schema:
+  config_folder: "match(^[A-Za-z0-9_-]+$)"
