@@ -3,8 +3,9 @@
 
 Le Supervisor clone tout le dépôt sur chaque automate : il ne doit porter que des métadonnées.
 Sans argument : contrôle la structure. Avec « --images » : liste « image version arch… » par add-on,
-pour le contrôle du registre (outils/verifier-registre.sh).
+pour le contrôle du registre (outils/verifier-registre.sh). Avec « --dossiers » : liste JSON des add-ons.
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -79,4 +80,7 @@ def images():
 
 
 if __name__ == "__main__":
+    if "--dossiers" in sys.argv:
+        print(json.dumps([d.name for d in addons()]))
+        sys.exit(0)
     sys.exit(images() if "--images" in sys.argv else controler())

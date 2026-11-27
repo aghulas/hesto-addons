@@ -27,7 +27,7 @@ jobs:
         run: shellcheck outils/*.sh
       - name: Inventaire des add-ons
         id: inventaire
-        run: echo "addons=$(ls -d */config.yaml 2>/dev/null | xargs -r -n1 dirname | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+        run: echo "addons=$(python3 outils/verifier.py --dossiers)" >> "$GITHUB_OUTPUT"
 
   linter:
     name: Linter d'add-ons (${{ matrix.addon }})
