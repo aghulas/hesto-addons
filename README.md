@@ -1,7 +1,8 @@
-# Dépôt d'add-ons (privé)
+# Dépôt d'add-ons (catalogue public)
 
-Ce dépôt est **cloné en entier par le Supervisor de chaque automate abonné**. Il ne porte donc que des
-métadonnées : aucun `Dockerfile`, aucune source. Le code de chaque brique vit dans son dépôt privé, dont la CI
+Ce dépôt est **public** depuis le 29/11/2026 : chaque automate s'y abonne sans jeton
+(`https://github.com/aghulas/hesto-addons#<canal>`). Il est **cloné en entier par le Supervisor de chaque automate
+abonné** et ne porte donc que des métadonnées : aucun `Dockerfile`, aucune source. Le code de chaque brique vit dans son dépôt privé, dont la CI
 pousse une image précompilée sur le registre privé ; `config.yaml` la désigne par sa clé `image:`.
 
 ```
@@ -20,8 +21,7 @@ outils/            contrôles et montée de version, utilisés par la CI
 | `pilote` | l'automate pilote (`…/hesto-addons#pilote`) | les pull requests automatiques de montée de version |
 | `parc` (branche par défaut) | tous les autres automates | une pull request `pilote` → `parc`, ouverte à la main après le délai d'observation |
 
-Un seul dépôt et deux branches plutôt que deux dépôts : un seul endroit pour les jetons, les clés de déploiement
-et la CI, et promouvoir une version au parc est une fusion relisible (`gh pr create --base parc --head pilote`).
+Un seul dépôt et deux branches plutôt que deux dépôts : un seul endroit pour les clés de déploiement et la CI, et promouvoir une version au parc est une fusion relisible (`gh pr create --base parc --head pilote`).
 Un automate ajouté sans préciser de branche suit la branche par défaut, donc le canal prudent.
 
 ## Montée de version
@@ -39,4 +39,5 @@ La première déclaration d'un add-on (dossier, documentation, traductions) se f
 - le linter d'add-ons `frenck/action-addon-linter`, sur chaque `config.yaml` ;
 - `outils/verifier-registre.sh` : l'image de la version annoncée existe au registre pour chaque architecture.
 
-Aucun secret, aucune donnée de site dans ce dépôt.
+Aucun secret, aucune donnée de site dans ce dépôt : il est public. Ce qui est privé, le code des briques, est dans
+les images du registre `ghcr.io`, que chaque automate tire avec son propre jeton `read:packages`.
