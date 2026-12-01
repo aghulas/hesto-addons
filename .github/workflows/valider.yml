@@ -21,67 +21,63 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  depot:
-    name: Contrôles du dépôt
+  valider:
+    name: Valider le dépôt, les add-ons et le registre
     runs-on: ubuntu-latest
-    outputs:
-      addons: ${{ steps.inventaire.outputs.addons }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@v5
+
       - name: Métadonnées seulement, versions et journaux cohérents
         run: python3 outils/verifier.py
+
       - name: Shellcheck des outils
         run: shellcheck outils/*.sh
+
       - name: Inventaire des add-ons
         id: inventaire
         run: echo "addons=$(python3 outils/verifier.py --dossiers)" >> "$GITHUB_OUTPUT"
 
-  linter:
-    name: Linter d'add-ons (${{ matrix.addon }})
-    needs: depot
-    if: needs.depot.outputs.addons != '[]'
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        addon: ${{ fromJSON(needs.depot.outputs.addons) }}
-    steps:
-      - uses: actions/checkout@v5
-      - uses: frenck/action-addon-linter@v2
-        with:
-          path: ./${{ matrix.addon }}
+      - name: Linter d'add-ons
+        if: steps.inventaire.outputs.addons != '[]'
+        env:
+          ADDONS: ${{ steps.inventaire.outputs.addons }}
+        run: |
+          git clone --quiet --depth 1 --branch v2 https://github.com/frenck/action-addon-linter.git /tmp/addon-linter
+          docker build -q -t addon-linter /tmp/addon-linter/src
+          echecs=0
+          for addon in $(python3 -c 'import json, os; print("\n".join(json.loads(os.environ["ADDONS"])))'); do
+            echo "::group::Linter $addon"
+            if ! docker run --rm -e INPUT_PATH="./$addon" -e INPUT_COMMUNITY="false" -v "$PWD:/work" -w /work addon-linter; then
+              echecs=$((echecs + 1))
+            fi
+            echo "::endgroup::"
+          done
+          [ "$echecs" -eq 0 ]
 
-  registre:
-    name: Image annoncée présente au registre
-    needs: depot
-    if: needs.depot.outputs.addons != '[]'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: read
-    steps:
-      - uses: actions/checkout@v5
-      - uses: docker/setup-buildx-action@v3
+      - name: Buildx pour inspection du registre
+        if: steps.inventaire.outputs.addons != '[]'
+        uses: docker/setup-buildx-action@v3
+
       - name: Connexion au registre
+        if: steps.inventaire.outputs.addons != '[]'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           # REGISTRY_READ_TOKEN n'est utile que si l'accès Actions au paquet n'a pas été donné à ce dépôt.
           password: ${{ secrets.REGISTRY_READ_TOKEN || secrets.GITHUB_TOKEN }}
+
       - name: Version annoncée = image existante, pour chaque architecture
+        if: steps.inventaire.outputs.addons != '[]'
         run: sh outils/verifier-registre.sh
 
-  pull-request:
-    name: Pull request de montée de version
-    if: startsWith(github.ref, 'refs/heads/maj/')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v5
       - name: Ouvrir la pull request vers le canal pilote
+        if: always() && startsWith(github.ref, 'refs/heads/maj/')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
