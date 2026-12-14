@@ -1,0 +1,12 @@
+configuration:
+  databases:
+    name: Databases
+    description: Databases to create. A database removed from the list is never dropped.
+  logins:
+    name: Logins
+    description: >-
+      One login per client module: name, password (at least 12 characters), database, and access "owner" (creates
+      and changes the schema, writes), "write" (reads and writes data) or "read" (reads). A login removed from the
+      list can no longer connect.
+network:
+  5432/tcp: PostgreSQL (closed by default; modules reach the database over the internal network)
