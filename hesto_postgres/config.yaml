@@ -1,0 +1,48 @@
+# Métadonnées de l'add-on, recopiées par la CI de publication dans le dépôt d'add-ons (dossier hesto_postgres).
+# « version » doit valoir l'étiquette publiée : la CI refuse sinon.
+name: "Base de données"
+version: "0.1.2"
+slug: "hesto_postgres"
+description: "Base PostgreSQL 17 des séries, du journal et du modèle du bâtiment, sur l'automate."
+url: "https://github.com/aghulas/hesto-addons"
+arch:
+  - aarch64
+  - amd64
+# Image précompilée sur registre privé, manifeste multi-architecture : aucune source sur l'automate.
+image: "ghcr.io/aghulas/hesto-postgres"
+init: false
+# Démarre avec les services, avant Home Assistant et avant les modules qui s'y connectent.
+startup: services
+# Arrêt « fast » de PostgreSQL : point de contrôle écrit avant de rendre la main. 10 s (défaut) ne suffit pas sur
+# une base active ; au-delà, le conteneur est tué et la base repart en récupération.
+timeout: 120
+# Ni API du superviseur ni API de Home Assistant : la base n'a rien à leur demander.
+# Démarrage automatique et sauvegarde à chaud : valeurs par défaut du superviseur (le linter refuse de les écrire).
+# À chaud : le superviseur lance l'export logique (pg_dump) juste avant, et emporte l'export, pas le dossier de
+# données, qui est exclu (une copie de fichiers d'une base en service ne se restaure pas à coup sûr).
+backup_pre: /usr/local/bin/export-base
+backup_exclude:
+  - "*/pgdata"
+  - "*/pgdata/*"
+  - "*/export.partiel"
+  - "*/export.partiel/*"
+  - "*/export.ancien"
+  - "*/export.ancien/*"
+# Réseau interne des modules seulement : le port n'est pas publié sur l'automate (le technicien peut l'ouvrir
+# depuis l'onglet Réseau, le temps d'un diagnostic).
+ports:
+  5432/tcp: null
+ports_description:
+  5432/tcp: "PostgreSQL (fermé par défaut sur l'automate ; les modules joignent la base par le réseau interne)"
+options:
+  databases:
+    - hesto
+  logins: []
+schema:
+  databases:
+    - "match(^[a-z][a-z0-9_]{0,30}$)"
+  logins:
+    - username: "match(^[a-z][a-z0-9_]{0,30}$)"
+      password: password
+      database: "match(^[a-z][a-z0-9_]{0,30}$)"
+      access: "list(owner|write|read)"

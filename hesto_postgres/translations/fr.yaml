@@ -1,0 +1,12 @@
+configuration:
+  databases:
+    name: Bases
+    description: Bases à créer. Une base retirée de la liste n'est jamais supprimée.
+  logins:
+    name: Comptes
+    description: >-
+      Un compte par module client : nom, mot de passe (12 caractères au moins), base, et accès « owner » (crée et
+      modifie le schéma, écrit), « write » (lit et écrit les données) ou « read » (lit). Un compte retiré de la
+      liste ne peut plus se connecter.
+network:
+  5432/tcp: PostgreSQL (fermé par défaut ; les modules joignent la base par le réseau interne)
