@@ -1,0 +1,14 @@
+configuration:
+  database_dsn:
+    name: Adresse de la base
+    description: >-
+      Adresse PostgreSQL de la base du site, compte et mot de passe compris
+      (postgresql://compte:motdepasse@hôte:5432/base). Obligatoire.
+  mqtt_password:
+    name: Mot de passe du broker
+    description: >-
+      Mot de passe du compte du broker que la configuration du site donne au collecteur. Vide si le broker n'en
+      demande pas.
+  log_level:
+    name: Niveau de journal
+    description: « info » en service, « debug » pour un dépannage.

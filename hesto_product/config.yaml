@@ -1,0 +1,39 @@
+# Métadonnées de l'add-on, recopiées par la CI de publication dans le dépôt d'add-ons (dossier hesto_product).
+# « version » doit valoir l'étiquette publiée et la version du paquet (pyproject.toml) : la CI refuse sinon.
+name: "Collecte et analyse"
+version: "0.1.0"
+slug: "hesto_product"
+description: "Étage du produit : collecte les mesures du bus vers la base du site et tient le journal des réglages."
+url: "https://github.com/aghulas/hesto-addons"
+arch:
+  - aarch64
+  - amd64
+# Image précompilée sur registre privé, manifeste multi-architecture : aucune source dans le dépôt d'add-ons.
+image: "ghcr.io/aghulas/hesto-product"
+# L'image porte son propre premier processus (tini).
+init: false
+# Démarrage : valeurs par défaut (« startup: application », « boot: auto »), que le linter refuse d'écrire. Il
+# démarre donc après le broker (system) et la base (services) ; le lanceur attend de toute façon la base.
+# Délai laissé à l'arrêt pour écrire en base ce qui attend en mémoire.
+timeout: 30
+# Aucun droit sur l'automate, par défaut là aussi : ni API du superviseur, ni API de Home Assistant, ni compte de
+# service du broker (« services: mqtt:need »), ni port ouvert. Le broker et la base se joignent par le réseau interne
+# des modules, avec le compte que la configuration du site donne au collecteur. La lecture seule sur le bus tient au
+# collecteur (status_topic vide), pas à ces droits : voir DOCS.md.
+# Configuration du site (collector.yaml, building.yaml, accord.yaml), déposée dans le dossier de configuration
+# propre à l'add-on et montée sur /config. En lecture seule : l'add-on n'y écrit rien.
+# « app_config » : nom en vigueur depuis le Supervisor 2026.07 (« addon_config » y est déprécié), présent dans le
+# 2026.11.0 de la maquette.
+map:
+  - type: app_config
+    read_only: true
+# database_dsn sans valeur par défaut : le superviseur refuse de démarrer l'add-on tant qu'elle n'est pas saisie
+# (« Missing required option », lu dans supervisor/apps/options.py). mqtt_password peut rester vide.
+options:
+  database_dsn: null
+  mqtt_password: ""
+  log_level: "info"
+schema:
+  database_dsn: password
+  mqtt_password: password
+  log_level: list(info|debug)
