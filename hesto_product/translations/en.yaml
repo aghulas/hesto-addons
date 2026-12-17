@@ -1,0 +1,14 @@
+configuration:
+  database_dsn:
+    name: Database address
+    description: >-
+      PostgreSQL address of the site database, including account and password
+      (postgresql://account:motdepasse@host:5432/database). Required.
+  mqtt_password:
+    name: Broker password
+    description: >-
+      Password of the broker account the site configuration gives to the collector. Empty if the broker does not ask
+      for one.
+  log_level:
+    name: Log level
+    description: "\"info\" in service, \"debug\" for troubleshooting."
