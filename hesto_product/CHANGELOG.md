@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## 0.1.2
+
+- Collecteur : un réglage dont le descripteur énumère les valeurs (`value_labels`) n'est plus journalisé pour une
+  valeur hors de la liste (nombre brut lu à la place du nom, valeur de remplacement du bus). La valeur reste relevée
+  en série ; la dernière valeur admise reste la référence, si bien que le retour à la valeur d'avant n'est pas un
+  changement. L'état publié du collecteur compte ces lectures (`out_of_labels`).
+- Accord : nouveau rôle facultatif d'un circuit, `room_setpoint` (consigne d'ambiance que vise son régulateur). Quand
+  une tête grande ouverte reste sous sa consigne alors que son circuit vise plus bas (vacances, hors-gel), le
+  désaccord est dit « programmes non accordés » plutôt que « manque en amont ». Une configuration qui déclare ce
+  rôle est refusée par les versions précédentes : la déposer sur un automate après la mise à jour.
+- Rapport : le résumé ne compte plus parmi les réglages les allers-retours regroupés (valeur rétablie, pas un geste).
+
 ## 0.1.1
 
 - Le collecteur lit le **descripteur de régulation** des ponts (`descriptor: {topic: …}` par source, facultatif) et
