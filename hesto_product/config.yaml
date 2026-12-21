@@ -1,7 +1,7 @@
 # Métadonnées de l'add-on, recopiées par la CI de publication dans le dépôt d'add-ons (dossier hesto_product).
 # « version » doit valoir l'étiquette publiée et la version du paquet (pyproject.toml) : la CI refuse sinon.
 name: "Collecte et analyse"
-version: "0.1.1"
+version: "0.1.2"
 slug: "hesto_product"
 description: "Étage du produit : collecte les mesures du bus vers la base du site et tient le journal des réglages."
 url: "https://github.com/aghulas/hesto-addons"
