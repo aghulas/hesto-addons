@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## 0.2.0
+
+- Collecteur : section facultative `meters`, relevés de compteur par intervalle (gaz, électricité, eau, degrés-jours),
+  rangés dans deux tables à part (migration `0005_compteurs.sql`). L'état publié compte les relevés (`meter_values`,
+  `meters_pending`).
+- Rapport : consommation des compteurs déclarés (`report.energy`), comparée à une période de référence à climat et types de
+  jour égaux ; ventilation, quand le rôle `air_handler` est déclaré. Sans ces sections, le rapport ne change pas. Une
+  configuration qui les porte est refusée par les versions précédentes : la déposer après la mise à jour.
+- Collecteur : une date hors bornes dans un message (« 0001-01-01 ») n'arrête plus le collecteur ; l'heure de réception
+  la remplace.
+- Retour à la 0.1.2 possible sans toucher à la base : elle ignore les deux nouvelles tables. Remettre alors l'ancien
+  `accord.yaml`.
+
 ## 0.1.2
 
 - Collecteur : un réglage dont le descripteur énumère les valeurs (`value_labels`) n'est plus journalisé pour une
