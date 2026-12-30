@@ -20,7 +20,7 @@ se saisissent dans ses options.
 
 | Fichier | Rôle |
 |---|---|
-| `collector.yaml` | Obligatoire. Broker, sources à collecter, grandeurs surveillées. `password_env` vaut `HESTO_MQTT_PASSWORD`, `dsn_env` vaut `HESTO_DB_DSN`. `status_topic` vide : le collecteur ne publie rien, pas même son état. |
+| `collector.yaml` | Obligatoire. Broker, sources à collecter, grandeurs surveillées, sujet des compteurs (`meters`, facultatif). `password_env` vaut `HESTO_MQTT_PASSWORD`, `dsn_env` vaut `HESTO_DB_DSN`. `status_topic` vide : le collecteur ne publie rien, pas même son état. |
 | `building.yaml` | Facultatif. Modèle du bâtiment, mis en service dans la base à chaque démarrage (sans effet s'il n'a pas changé). |
 | `accord.yaml` | Facultatif. Configuration de la supervision de l'accord et du rapport : contrôlée au démarrage, lue à la demande. |
 
