@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## 0.3.0
+
+- Vue par régulation (`python -m hesto_product.view`) : un circuit de chauffage en une page autonome, en lecture seule,
+  tirée du descripteur du pont et de la base. À lancer à la demande : le module ne la sert pas et ne la met pas à jour.
+- Accord et rapport : un appareil qui publie lentement mais normalement n'est plus tenu pour muet au bout de
+  `stale_after_min`. Le silence admis vient des délais de lecture que le descripteur du pont annonce, et seulement tant
+  que la source parle ; une vraie coupure est relevée comme avant. Un désaccord n'est plus découpé en un constat par
+  message de l'appareil, sa durée n'est plus sous-estimée ; la journée d'une sonde extérieure lente compte dans les
+  degrés-jours. Rien ne change pour une source sans descripteur.
+- Accord : une eau chaude relevée mais inconnue ne permet plus de conclure à « production en marche, têtes fermées ».
+- Accord et rapport : les heures sont lues en UTC, quel que soit le réglage de la base.
+- Aucune migration, aucune clé de configuration nouvelle : retour à la 0.2.0 possible sans toucher à la base ni aux
+  fichiers du site.
+
 ## 0.2.0
 
 - Collecteur : section facultative `meters`, relevés de compteur par intervalle (gaz, électricité, eau, degrés-jours),
