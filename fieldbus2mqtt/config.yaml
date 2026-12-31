@@ -1,0 +1,27 @@
+# Métadonnées de l'add-on. L'image vient du dépôt public aghulas/fieldbus2mqtt ; « version » doit valoir son étiquette.
+name: "Pont des équipements"
+version: "0.1.0"
+slug: "fieldbus2mqtt"
+description: "Lit les équipements du bâtiment en Modbus TCP et publie leurs valeurs sur le broker. Lecture seule."
+url: "https://github.com/aghulas/fieldbus2mqtt"
+arch:
+  - aarch64
+  - amd64
+# Image publique précompilée, manifeste multi-architecture. Ni profil, ni adresse, ni compte dedans.
+image: "ghcr.io/aghulas/fieldbus2mqtt"
+# L'image porte son propre premier processus (tini).
+init: false
+# Démarre avec les services, donc avant Home Assistant, qui trouve alors des valeurs fraîches sur le broker.
+startup: services
+# Installé sans démarrage automatique : un module arrêté le reste après un redémarrage de la machine, et rien n'est lu
+# tant que personne ne l'a décidé. L'utilisateur passe en automatique une fois le module validé (DOCS.md).
+boot: manual
+# Compte du broker donné par le superviseur : aucun mot de passe à saisir. Aucun autre droit : ni API de Home
+# Assistant, ni port ouvert, ni réseau de l'hôte.
+services:
+  - mqtt:need
+# Réglages, déclaration du site et profils, déposés dans le dossier de configuration propre à l'add-on, montés sur
+# /config. En lecture seule : l'add-on n'y écrit rien.
+map:
+  - type: app_config
+    read_only: true
