@@ -1,5 +1,54 @@
 # Journal des modifications
 
+## 2027.1.1
+
+Première version qui contient le service de commandes bornées. **Il ne démarre pas** tant que `commands.yaml` n'est pas
+déposé, et rien ne demande de le déposer pour mettre à jour.
+
+À faire avant la mise à jour :
+
+- **Rien pour un site qui ne fait que collecter** : aucune option obligatoire, aucun fichier à changer. Les migrations
+  0006 et 0007 ajoutent des tables, sans toucher aux existantes.
+- **Accord et rapport avec un compte aux droits donnés table par table** : sans rien faire, ils marchent comme
+  avant. Pour qu'ils voient les maintiens demandés, une fois le service en marche :
+  `GRANT SELECT ON command, command_path, command_change, command_linked TO compte;`. Les comptes de l'add-on
+  `hesto-postgres` ont déjà ce droit.
+- **Garder une copie de `building.yaml`.** La 2027.1.0 refuse un fichier qui porte la nouvelle clé `commands`. Elle
+  continue alors de collecter, mais son accord, son rapport et sa vue ne savent plus lire le modèle en service.
+- **Pour revenir à la 2027.1.0** après avoir servi les commandes : couper l'interrupteur, attendre que tous les
+  maintiens soient rendus, remettre l'ancien `building.yaml`, puis installer l'ancienne version. La base n'est pas à
+  toucher ; `commands.yaml` et les nouvelles options sont ignorés.
+- **Pour lancer le service de commandes** : un compte de base et un compte du broker à lui, puis `commands.yaml`
+  (voir la documentation du module).
+
+Changements :
+
+- Commandes bornées (`python -m hesto_product.commands`) : tenir une pièce à une valeur jusqu'à une heure donnée,
+  par le coordinateur de pièces. Le module lance le service et sa surveillance **seulement si `commands.yaml` est
+  déposé** ; sinon il fait exactement la même chose que la 2027.1.0. L'interrupteur est coupé à l'installation et
+  aucune pièce n'est ouverte. Essayé hors site seulement.
+- Chaque service a son processus et ses secrets. Une mauvaise configuration, un secret absent ou un plantage du
+  service ne touche pas la collecte. Un seul service par base.
+- Journal du module : si le mot de passe de la base contient un « @ » ou un « / » non encodé, l'adresse n'est plus
+  affichée, car sa fin passait pour un nom d'hôte. L'attente de la base ne change pas.
+- Options facultatives : `commands_database_dsn`, `commands_mqtt_password`, `alert_smtp_password`.
+- Alertes en base, une seule ouverte par problème, prises en charge avec un nom (`prendre`). Avis par e-mail chiffré,
+  **coupé par défaut**.
+- Droits de base par compte : `scripts/droits-service.sql`, `scripts/droits-interface.sql`.
+- Une commande est refusée si le circuit configuré pour la pièce n'est pas celui qui alimente ses têtes dans le modèle.
+- Versions d'aiomqtt (2.5.1) et de paho-mqtt (2.2.0) figées.
+- Migration `0006_commandes_bornees.sql` : tables des commandes, ajoutées même si le service ne sert pas. Aucune
+  table existante n'est modifiée. Aucune clé de configuration nouvelle pour les services en place.
+- Migration `0007_fermetures_liens_alertes.sql` : fermetures déclarées, équipements tenus, liens avec les
+  changements relevés, alertes. Des tables en plus, aucune table existante modifiée.
+- Modèle du bâtiment : clé facultative `commands: true` sur une liaison de tête, le chemin des commandes bornées.
+  Sans elle, l'empreinte du modèle ne change pas. Un rechargement qui changerait le chemin d'une pièce tenue est
+  refusé ; la collecte continue.
+- Commandes bornées : trois sources de fermeture (coordinateur, vacances du circuit lues en base, déclaration du
+  technicien), contrôlées sur toute la durée demandée ; inconnu refuse. Actions `fermer` et `rouvrir`.
+- Accord et rapport : un maintien demandé est dit « demandé », et les changements qu'une commande a causés ne sont
+  plus comptés comme des gestes. Sans commande en base, les sorties sont identiques à celles de la 2027.1.0.
+
 ## 2027.1.0
 
 - Accord et rapport : même résultat, bien plus vite. Les signaux sont parcourus une seule fois au lieu d'être cherchés un

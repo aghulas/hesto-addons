@@ -12,3 +12,16 @@ configuration:
   log_level:
     name: Log level
     description: "\"info\" in service, \"debug\" for troubleshooting."
+  commands_database_dsn:
+    name: Database address for commands
+    description: >-
+      Optional. PostgreSQL address for the command service, with an account other than the collector's. Only used when
+      commands.yaml is present.
+  commands_mqtt_password:
+    name: Broker password for commands
+    description: >-
+      Optional. Password of the broker account reserved for the command service.
+  alert_smtp_password:
+    name: Mail server password
+    description: >-
+      Optional. For alert notices by e-mail, off unless commands.yaml turns them on.
