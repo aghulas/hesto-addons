@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 2027.1.0
+
+- Accord et rapport : même résultat, bien plus vite. Les signaux sont parcourus une seule fois au lieu d'être cherchés un
+  par un à chaque instant : sur une copie de base de deux semaines, le rapport passe de 42 à 10 s sur un poste. La
+  durée sur un automate reste à mesurer.
+- Collecteur : un réglage booléen dont le descripteur énumère les valeurs (`value_labels` de clés « true » et « false »)
+  est de nouveau journalisé quand il change ; il était compté à tort dans `out_of_labels`.
+- Numéro de version : une date, `année.mois.numéro`, à la place de `0.4.0`.
+- Rien à faire avant la mise à jour : aucune migration, aucune clé de configuration nouvelle. Retour à la 0.3.0 possible
+  sans toucher à la base ni aux fichiers du site.
+
 ## 0.3.0
 
 - Vue par régulation (`python -m hesto_product.view`) : un circuit de chauffage en une page autonome, en lecture seule,
