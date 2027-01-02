@@ -12,3 +12,16 @@ configuration:
   log_level:
     name: Niveau de journal
     description: « info » en service, « debug » pour un dépannage.
+  commands_database_dsn:
+    name: Adresse de la base pour les commandes
+    description: >-
+      Facultatif. Adresse PostgreSQL pour le service de commandes, avec un compte différent de celui de la collecte.
+      Sert seulement si commands.yaml est déposé.
+  commands_mqtt_password:
+    name: Mot de passe du broker pour les commandes
+    description: >-
+      Facultatif. Mot de passe du compte du broker réservé au service de commandes.
+  alert_smtp_password:
+    name: Mot de passe du serveur de courrier
+    description: >-
+      Facultatif. Pour l'avis des alertes par e-mail, coupé tant que commands.yaml ne l'active pas.
