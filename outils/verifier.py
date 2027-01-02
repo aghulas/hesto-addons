@@ -52,8 +52,16 @@ def controler():
             erreurs.append(f"{nom} : « image » ne porte pas d'étiquette, le Supervisor ajoute la version")
         if not set(cfg.get("arch", [])) <= ARCHS or not cfg.get("arch"):
             erreurs.append(f"{nom} : arch doit être pris dans {sorted(ARCHS)}")
-        if set(cfg.get("options", {})) != set(cfg.get("schema", {})):
-            erreurs.append(f"{nom} : options et schema n'ont pas les mêmes clés")
+        # Une option facultative (« password? ») peut n'avoir aucune valeur par défaut : elle n'est alors que dans schema.
+        options, schema = cfg.get("options") or {}, cfg.get("schema") or {}
+        if not isinstance(options, dict) or not isinstance(schema, dict):
+            erreurs.append(f"{nom} : options et schema doivent être des objets")
+            options, schema = {}, {}
+        for cle in sorted(set(options) - set(schema), key=str):
+            erreurs.append(f"{nom} : option « {cle} » absente de schema")
+        for cle in sorted(set(schema) - set(options), key=str):
+            if not (isinstance(schema[cle], str) and schema[cle].endswith("?")):
+                erreurs.append(f"{nom} : « {cle} » est obligatoire dans schema mais absente de options")
 
         for requis in ("DOCS.md", "CHANGELOG.md", "translations/fr.yaml", "translations/en.yaml"):
             if not (dossier / requis).is_file():
@@ -62,9 +70,9 @@ def controler():
         if journal.is_file() and f"## {version}\n" not in journal.read_text(encoding="utf-8"):
             erreurs.append(f"{nom}/CHANGELOG.md : pas de section « ## {version} »")
         for trad in dossier.glob("translations/*.yaml"):
-            cles = set((yaml.safe_load(trad.read_text(encoding="utf-8")) or {}).get("configuration", {}))
-            if cles != set(cfg.get("options", {})):
-                erreurs.append(f"{nom}/translations/{trad.name} : clés différentes des options")
+            cles = set((yaml.safe_load(trad.read_text(encoding="utf-8")) or {}).get("configuration") or {})
+            if cles != set(schema):
+                erreurs.append(f"{nom}/translations/{trad.name} : clés différentes de celles de schema")
 
     for e in erreurs:
         print(f"ERREUR  {e}")
